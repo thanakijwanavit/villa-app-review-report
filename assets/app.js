@@ -74,7 +74,7 @@ function box(sc) {
 // everyone who is not in the picture waits on a shelf along the lower edge, always at the same place
 function shelf(T, keep, packed) {
   const per = phone ? 41 : 82, p = (W - 2 * px) / per, y0 = H - (phone ? 16 + p : 26); let k = 0
-  R.forEach((_, i) => { if (keep.has(i)) return; const j = packed ? k++ : i; T[i] = { x: px + p * (j % per + .5), y: packed ? H - 26 : y0 + p * Math.floor(j / per), d: Math.min(p * .86, 15) } })
+  R.forEach((_, i) => { if (keep.has(i)) return; const j = packed ? k++ : i; T[i] = { x: px + p * (j % per + .5), y: packed ? H - 26 : y0 + p * Math.floor(j / per), d: Math.min(p * .86, 15), far: true } })
   return px + p * k
 }
 
@@ -108,17 +108,17 @@ const lay = {
     const cell = r => r.d < '2023' ? [0, 0] : [+r.d.slice(0, 4) - 2023, +r.d.slice(5, 7)], cells = {}
     R.forEach((r, i) => (cells[cell(r)] ??= []).push(i))
     const max = [0, 0, 0, 0]; for (const k in cells) { const y = +k.split(',')[0]; max[y] = Math.max(max[y], cells[k].length) }
-    const yw = phone ? 0 : 92, lh = phone ? 24 : 26, cw = (b.w - yw) / 13, foot = 26
+    const yw = phone ? 16 : 92, lh = phone ? 24 : 26, cw = (b.w - yw) / 13, foot = 26
     let best = { p: 0 }
     for (let q = 1; q < 5; q++) { const L = max.map(v => Math.ceil(v / q)), p = Math.min(cw / (q + .3), (b.h - foot - lh * 4) / L.reduce((a, v) => a + v, 0), phone ? 30 : 46); if (p > best.p) best = { p, q, L } }
     let y = b.y
     best.L.forEach((l, r) => {
       y += l * best.p + lh
-      o.svg += line(`M${b.x + (r ? yw + cw : yw)} ${y + 2}H${b.x + yw + cw * (r === 3 ? 9 : 13)}`, 'thin')
-      o.lab.push(phone ? { x: b.x + (r ? 0 : cw * 1.1), y: y - l * best.p - 11, c: 'mid yr', h: 2023 + r } : { x: b.x, y: y - 12, c: 'mid yr', h: 2023 + r })
+      o.svg += line(`M${b.x + (r ? yw + cw : phone ? 0 : yw)} ${y + 2}H${b.x + yw + cw * (r === 3 ? 9 : 13)}`, 'thin')
+      o.lab.push(phone ? { x: b.x + (r ? 0 : yw + cw), y: y - l * best.p - 11, c: 'mid yr', h: 2023 + r } : { x: b.x, y: y - 12, c: 'mid yr', h: 2023 + r })
       for (let m = 0; m < 13; m++) (cells[[r, m]] || []).slice().reverse().forEach((i, j) => {
         const q = Math.min(best.q, cells[[r, m]].length)
-        o.T[i] = { x: b.x + yw + cw * (m + .5) + best.p * (j % best.q - (q - 1) / 2), y: y - best.p * (Math.floor(j / best.q) + .5), d: best.p * .92 }
+        o.T[i] = { x: phone && r + m === 0 ? b.x + best.p * .46 : b.x + yw + cw * (m + .5) + best.p * (j % best.q - (q - 1) / 2), y: y - best.p * (Math.floor(j / best.q) + .5), d: best.p * .92 }
       })
     })
     o.lab.push(phone ? { x: b.x, y: b.y + best.L[0] * best.p + lh - best.p - 20, c: 'mid', h: t.firstDay.replace(' ', '<br>') } : { x: b.x + yw + cw * .5, y: b.y + best.L[0] * best.p + lh + 18, c: 'mid ctr', h: t.firstDay })
@@ -126,7 +126,7 @@ const lay = {
   },
   countries(b, o) {
     const at = phone
-      ? { GB: [.13, .09], NL: [.4, .05], DE: [.63, .1], RU: [.9, .07], FR: [.12, .33], CH: [.4, .28], AE: [.64, .34], JP: [.89, .3], US: [.17, .62], HK: [.9, .53], TH: [.62, .71], SG: [.47, .95], AU: [.88, .94], '': [.14, .93] }
+      ? { GB: [.13, .09], NL: [.4, .05], DE: [.63, .1], RU: [.9, .07], FR: [.12, .33], CH: [.4, .28], AE: [.64, .34], JP: [.89, .3], US: [.17, .62], HK: [.86, .53], TH: [.6, .71], SG: [.47, .95], AU: [.88, .94], '': [.14, .93] }
       : { US: [.1, .3], GB: [.36, .17], NL: [.45, .07], DE: [.545, .17], FR: [.38, .47], CH: [.49, .43], RU: [.68, .1], AE: [.6, .62], HK: [.905, .53], JP: [.945, .24], TH: [.735, .6], SG: [.66, .93], AU: [.93, .9], '': [.47, .87] }
     const p = phone ? Math.min(b.w / 16.5, b.h / 21) : Math.min(b.w / 29, b.h / 15.5), groups = {}
     R.forEach((r, i) => (groups[r.c] ??= []).push(i))
@@ -197,7 +197,7 @@ const lay = {
   start(b, o) {
     const l = by.start, rad = Math.min(b.w, b.h) / 2, d = 2 * Math.PI * rad / l.length * .94, q = rad - d / 2, cx = b.x + b.w / 2, cy = b.y + b.h / 2
     l.forEach((i, k) => { const a = -Math.PI / 2 + k / l.length * Math.PI * 2; o.T[i] = { x: cx + q * Math.cos(a), y: cy + q * Math.sin(a), d: d * (.38 + .62 * k / l.length), big: d } })
-    o.lab.push({ x: cx, y: cy, c: 'mid ctr said ask', h: 'Villa Market', l: 'en' })
+    o.lab.push({ x: cx, y: cy, c: 'mid ctr said ask', h: 'Villa Market', l: 'en', f: Math.min(phone ? 32 : Math.min(76, W * .046), (q - d / 2) * .32) })
     if (!calm.matches) o.live = s => l.forEach((i, k) => { const u = ((k - s * 11) % l.length + l.length) % l.length / l.length; M[i].ts = d * (.38 + .62 * u) / D })
   },
   // a padlock
@@ -227,7 +227,7 @@ const lay = {
     const say = { '2024-10-22': 'a', '2025-03-08': 'b', '2024-04-17': 'c', '2023-03-19': 'd', '2023-03-09': 'e' }
     l.forEach((i, j) => {
       const cy = y + 8 + row * (j + .5); o.T[i] = { x: x + pad + s / 2, y: cy, d: s }
-      o.lab.push({ x: x + pad + s + (phone ? 12 : 22), y: cy, w: w - 2 * pad - s - (phone ? 12 : 22), c: lang === 'en' ? 'mid said' : 'mid said ours', h: lang === 'en' ? `“${t.bits[say[R[i].d]]}”` : t.bits[say[R[i].d]], l: lang })
+      o.lab.push({ x: x + pad + s + (phone ? 12 : 22), y: cy, w: w - 2 * pad - s - (phone ? 12 : 22), c: lang === 'en' ? 'mid said' : 'mid said ours', h: lang === 'en' ? `“${t.bits[say[R[i].d]]}”` : t.bits[say[R[i].d]], l: lang, f: phone && row < 46 ? 14 : 0 })
       if (j) o.svg += line(`M${x + pad} ${cy - row / 2}H${x + w - pad}`, 'dots')
     })
   },
@@ -298,14 +298,14 @@ function place(instant) {
   const b = box(s); lay[s.id](b, o)
   if (s.p) shelf(o.T, new Set(by[s.p]))
   draw.setAttribute('viewBox', `0 0 ${W} ${H}`)
-  for (const [e, html] of [[draw, o.svg], [labels, o.lab.map(l => `<span class="lab ${l.c}"${l.l ? ` lang="${l.l}"` : ''} style="left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px${l.w ? `;width:${l.w}px` : ''}">${l.h}</span>`).join('')]]) { e.classList.remove('in'); e.innerHTML = html; void e.getBoundingClientRect(); e.classList.add('in') }
+  for (const [e, html] of [[draw, o.svg], [labels, o.lab.map(l => `<span class="lab ${l.c}"${l.l ? ` lang="${l.l}"` : ''} style="left:${l.x.toFixed(1)}px;top:${l.y.toFixed(1)}px${l.w ? `;width:${l.w}px` : ''}${l.f ? `;font-size:${l.f.toFixed(1)}px` : ''}">${l.h}</span>`).join('')]]) { e.classList.remove('in'); e.innerHTML = html; void e.getBoundingClientRect(); e.classList.add('in') }
   if (o.field) { field.style.top = o.field.y + 'px'; field.style.height = o.field.h + 'px'; field.style.transform = `translateX(${o.field.x}px)`; field.classList.add('in') } else { field.style.transform = `translateX(${W}px)`; field.classList.remove('in') }
   live = o.live
   const still = instant || calm.matches
   M.forEach((m, i) => {
     const g = o.T[i]; if (!born) { m.x = W / 2 + (i % 9 - 4) * 30; m.y = H + 80; m.s = .2 }
     m.tx = g.x; m.ty = g.y; m.ts = g.d / D; m.d = g.big || g.d; m.wait = still ? 0 : (i * 37 % 82) / 82 * .3
-    m.b.style.opacity = g.o ?? 1; m.b.classList.toggle('done', g.c === 'done'); m.b.classList.toggle('far', g.d < 16)
+    m.b.style.opacity = g.o ?? 1; m.b.classList.toggle('done', g.c === 'done'); m.b.classList.toggle('far', !!g.far)
     if (still) { m.x = m.tx; m.y = m.ty; m.s = m.ts; m.vx = m.vy = m.vs = 0; put(m) }
   })
   born = true; run()
