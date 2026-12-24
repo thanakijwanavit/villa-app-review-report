@@ -15,8 +15,8 @@ export const text = {
     stars: n => [`${n.one} gave a single star.`, `${n.rated} reviews carry stars. ${n.low} of them, three in four, gave one or two. The three from Google Play show none.`],
     months: n => ['It comes back every year.', `The first is from December 2022, the newest from August 2026. The worst month was June 2024: nine reviews, each with one star.`],
     countries: n => [`${n.abroad} came through a foreign App Store.`, 'That is where the account was opened, not where the person shops. So test with foreign accounts and foreign phone numbers too.'],
-    unseen: n => [`${n.hidden} more we cannot read.`, `Google Play counts ${n.playAll} reviews, 2.8 stars on average. It shows the public ${n.play} of them. The rest opens with a login to the Play Console.`],
-    problems: n => [`Six repairs would answer ${n.six} of them.`, `Each voice counts once, under the repair that would answer it. ${n.happy} are content. ${n.other} ask for something else.`],
+    unseen: n => [`${n.hidden} more we cannot read.`, `Google Play counts ${n.playAll} reviews, 2.8 stars on average. It shows the public ${n.play} of them. The rest can only be read with a login to the Play Console.`],
+    problems: n => [`Six repairs would answer ${n.six} of them.`, `Each voice counts once, under the repair that would answer it. ${n.happy} are happy. ${n.other} ask for something else.`],
     open: n => ['Five of the six are still open.', 'Open means: somebody wrote about it again in 2026. Refunds have been quiet since March 2025.'],
     star: k => k === 1 ? '1 star' : `${k} stars`, noStar: 'No stars', of5: k => k ? `${k} of 5 stars` : 'no stars shown', firstDay: 'Dec 2022',
     p: {
@@ -26,7 +26,7 @@ export const text = {
       refund: { s: 'Refunds', w: 'people: goods missing or swapped, money not back', n: 'Goods missing or swapped, money not back', fix: 'Ask before you swap, with the price. Pay back what is missing, unasked.' },
       payment: { s: 'Payment', w: 'people met an error, or paid and the app did not know', n: 'Paid, and the app does not know it', fix: 'When the bank says paid, say so in the app and empty the basket.' },
       search: { s: 'Search', w: 'people could not find what is on the shelf', n: 'It is on the shelf, not in the app', fix: 'Find goods by any word in their name. Put sold-out goods last.' },
-      happy: { s: 'Content', n: 'Content, nothing to repair' }, other: { s: 'Another wish', n: 'Another wish' }
+      happy: { s: 'Happy', n: 'Happy, nothing to repair' }, other: { s: 'Another wish', n: 'Another wish' }
     },
     people: n => `${n} people`, newest: d => `Newest: ${d}`, repair: 'Repair', promised: '1 hour promised', waited: '2 hours later', paid: 'Paid', receipt: 'What they were left with',
     fixH: 'If you repair only three things', fixOf: n => `of ${n.hurt} complaints answered`, fixBest: 'No other three answer more.', fixAsk: 'Switch repairs on. The voices they answer cross over.', fixBetter: b => `The best three answer ${b}.`, fixShow: 'Show the best three', fixMany: k => `${k} repairs are on.`, waiting: 'Still waiting', answered: 'Answered',
@@ -38,7 +38,7 @@ export const text = {
     listH: n => `Read all ${n.all} as a list`, thDate: 'Date', thWho: 'From', thStars: 'Stars', thWords: 'Their words',
     howH: 'How this was counted', how: n => [
       ['What was read', `The public review pages of the App Store in 15 countries, and of Google Play, on 25 August 2026. ${n.countries} countries had reviews. China had none.`],
-      ['How it was counted', `An AI agent read every review again and put it once under the repair that would answer it, even when it names two problems. ${n.happy} people are content. The other ${n.hurt} count as complaints, whatever stars they gave.`],
+      ['How it was counted', `An AI agent read every review again and put it once under the repair that would answer it, even when it names two problems. ${n.happy} people are happy. The other ${n.hurt} count as complaints, whatever stars they gave.`],
       ['What differs from the first report', `It said 74% and 58%. Those were cut off, not rounded: 75% gave one or two stars, 59% carry the label bug. It counted 12 people who cannot sign in. We find ${n.login}.`],
       ['What we do not know', 'Whether a fault is repaired in the newest version, and which reviews were already answered. Only the store accounts and the app team can tell.'],
       ['Translations', 'Reviews stay in their own language. The translations were made with AI and not checked by a person.']],
